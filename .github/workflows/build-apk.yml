@@ -1,4 +1,5 @@
 name: Build BoxTimerPower APK
+
 on:
   workflow_dispatch:
   push:
@@ -7,11 +8,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      # 1. 先装JDK17，用来跑sdkmanager安装Android SDK（cmdline-tools新版强制JDK17）
+      # JDK17 用于 sdkmanager（新版cmdline-tools要求）
       - name: Setup JDK 17 for SDK manager
         uses: actions/setup-java@v5
         with:
@@ -24,7 +26,18 @@ jobs:
           packages: "platforms;android-28,build-tools;28.0.3,platform-tools"
           accept-android-sdk-licenses: true
 
-      # 2. 切回JDK11，给AGP7.0.4/Gradle7.0.2编译使用
+      # 缓存Gradle依赖，加速后续构建
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      # 切回JDK11，AGP 7.0.4 只支持 JDK11
       - name: Setup JDK 11 for Gradle build
         uses: actions/setup-java@v5
         with:
@@ -45,7 +58,7 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleDebug --stacktrace
 
-      - name: Upload APK
+      - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BoxTimerPower-debug-apk
