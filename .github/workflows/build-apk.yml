@@ -17,13 +17,22 @@ jobs:
           distribution: zulu
           java-version: 11
 
-      - name: Setup Gradle
+      - name: Install Android SDK 28
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 28
+          build-tools: "28.0.3"
+
+      - name: Setup Gradle 7.0.2
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 7.0.2
 
-      - name: Generate Gradle Wrapper (if project doesn't have one)
+      - name: Generate Gradle Wrapper
         run: gradle wrapper --gradle-version 7.0.2 --distribution-type bin
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug --stacktrace
