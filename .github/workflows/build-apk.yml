@@ -1,0 +1,33 @@
+name: Build BoxTimerPower APK
+on:
+  workflow_dispatch: # 网页手动触发，Run workflow
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 11 (AGP7.0.4 required)
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 11
+          cache: gradle
+
+      - name: Gradle wrapper
+        run: |
+          gradle wrapper --gradle-version 7.0.2
+          chmod +x gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BoxTimerPower-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
