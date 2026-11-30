@@ -16,25 +16,17 @@ jobs:
         with:
           distribution: zulu
           java-version: 11
-          cache: gradle
 
-      - name: Prepare Gradle Wrapper 7.0.2
-        run: |
-          mkdir -p gradle/wrapper
-          cat > gradle/wrapper/gradle-wrapper.properties <<EOF
-distributionBase=GRADLE_USER_HOME
-distributionPath=wrapper/dists
-distributionUrl=https\://services.gradle.org/distributions/gradle-7.0.2-bin.zip
-zipStoreBase=GRADLE_USER_HOME
-zipStorePath=wrapper/dists
-EOF
-          wget -q https://raw.githubusercontent.com/gradle/gradle/v7.0.2/gradle-wrapper/gradle-wrapper.jar -O gradle/wrapper/gradle-wrapper.jar
-          wget -q https://raw.githubusercontent.com/gradle/gradle/v7.0.2/gradlew -O gradlew
-          wget -q https://raw.githubusercontent.com/gradle/gradle/v7.0.2/gradlew.bat -O gradlew.bat
-          chmod +x gradlew
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 7.0.2
+
+      - name: Generate Gradle Wrapper (if project doesn't have one)
+        run: gradle wrapper --gradle-version 7.0.2 --distribution-type bin
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
